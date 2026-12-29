@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Corner Bakery</title>
+    <style>
+      body {
+        max-width: 26rem;
+        margin: 4rem auto;
+        padding: 0 1rem;
+        font: 1.1rem/1.5 system-ui, sans-serif;
+      }
+      label {
+        display: block;
+        margin-top: 1rem;
+      }
+      :is(select, input, button) {
+        width: 100%;
+        padding: 0.6rem;
+        font: inherit;
+        box-sizing: border-box;
+      }
+      button {
+        margin-top: 1.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Corner Bakery</h1>
+    <form>
+      <label>
+        Bread
+        <select name="bread">
+          <option value="sourdough">Sourdough</option>
+          <option value="rye">Dark rye</option>
+          <option value="baguette">Baguette</option>
+        </select>
+      </label>
+      <label>
+        How many?
+        <input name="amount" type="number" min="1" max="20" value="1" required />
+      </label>
+      <label>
+        Note for the baker (optional)
+        <input name="note" maxlength="100" />
+      </label>
+      <button>Order</button>
+    </form>
+    <p role="status"></p>
+    <script type="module">
+      const form = document.querySelector('form');
+      const status = document.querySelector('[role=status]');
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const { bread, amount, note } = Object.fromEntries(new FormData(form));
+        const order = { bread, amount: Number(amount) };
+        if (note) order.note = note;
+
+        const response = await fetch('/orders', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(order),
+        });
+        const answer = await response.json();
+        status.textContent = response.ok
+          ? `Ordered: ${answer.line}`
+          : answer.error;
+      });
+    </script>
+  </body>
+</html>
